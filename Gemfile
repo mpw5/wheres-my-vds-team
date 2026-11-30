@@ -12,7 +12,7 @@ gem 'jbuilder'
 gem 'nokogiri'
 gem 'puma', '~> 8.0'
 gem 'rails', '~> 8.1.4'
-gem 'redis', '~> 6.0'
+gem 'redis', '~> 6.1'
 gem 'simplecov', require: false
 gem 'sprockets-rails'
 gem 'sqlite3', '~> 2.10'
