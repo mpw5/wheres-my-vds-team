@@ -10,7 +10,7 @@ gem 'graphql', '>= 2.6.8'
 gem 'importmap-rails'
 gem 'jbuilder'
 gem 'nokogiri'
-gem 'puma', '~> 8.0'
+gem 'puma', '~> 8.2'
 gem 'rails', '~> 8.1.4'
 gem 'redis', '~> 6.1'
 gem 'simplecov', require: false
