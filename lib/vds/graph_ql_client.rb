@@ -16,7 +16,8 @@ module Vds
       end
     end
 
-    Schema = GraphQL::Client.load_schema(HTTP)
+    # The API disables introspection, so load the schema from a local definition.
+    Schema = GraphQL::Schema.from_definition(File.join(__dir__, 'schema.graphql'))
     Client = GraphQL::Client.new(schema: Schema, execute: HTTP)
   end
 end
