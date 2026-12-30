@@ -21,10 +21,9 @@ module Vds
       Vds::Scraper.populate_riders_csv(gender: 'FEMALE')
     end
 
-    def self.run_query(query, gender, after: nil)
+    def self.run_query(query, gender, **extra_variables)
       client = Vds::GraphQlClient::Client
-      variables = { year:, gender: }
-      variables[:after] = after if after
+      variables = { year:, gender:, **extra_variables.compact }
       response = client.query(query, variables:)
       raise response.errors.to_s if response.errors&.any?
 
@@ -45,7 +44,7 @@ module Vds
             team = team.to_h
             next unless team['locked']
 
-            roster = team['riders']['nodes'].map { |rider| rider['rider']['displayName'] }.join(',')
+            roster = team_roster(team['id'], gender).join(',')
             csv << [gender.downcase, team.dig('manager', 'displayName'), team['name'], roster]
           end
         end
@@ -53,6 +52,11 @@ module Vds
 
         after = teams_data.page_info.end_cursor
       end
+    end
+
+    def self.team_roster(id, gender)
+      riders = run_query(Vds::Queries::TEAM_RIDERS, gender, id:).data.team.riders.nodes
+      riders.map { |rider| rider.to_h.dig('rider', 'displayName') }
     end
 
     def self.populate_races_csv(gender:)

@@ -8,6 +8,7 @@ enum Gender {
 }
 
 type Query {
+  team(id: ID!, year: Int!, gender: Gender!): Team
   teams(year: Int!, gender: Gender!, first: Int, after: String): TeamConnection
   races(year: Int!, gender: Gender!): SeasonRaceConnection
   riders(year: Int!, gender: Gender!): RiderConnection
@@ -28,18 +29,18 @@ type TeamConnection {
 }
 
 type Team {
+  id: ID
   name: String
   locked: Boolean
   manager: User
-  riders: TeamRiderConnection
+  # Only allowed when fetching a single team via Query.team.
+  riders(first: Int, after: String): RiderSeasonConnection
 }
 
-type TeamRiderConnection {
-  nodes: [TeamRider]
-}
-
-type TeamRider {
-  rider: Rider
+type RiderSeasonConnection {
+  nodes: [RiderSeason]
+  pageInfo: PageInfo
+  totalCount: Int
 }
 
 type SeasonRaceConnection {
@@ -67,6 +68,7 @@ type Rider {
 }
 
 type RiderSeason {
+  rider: Rider
   cost: Int
   previousYearCost: Int
   previousYearScore: Int

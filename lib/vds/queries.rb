@@ -6,20 +6,28 @@ module Vds
       query($year: Int!, $gender: Gender!, $first: Int = 100, $after: String) {
         teams(year: $year, gender: $gender, first: $first, after: $after) {
           nodes {
+            id
             name
             manager {
               displayName
             }
-            riders {
-              nodes {
-                rider {
-                  displayName
-                }
-              }
-            }
             locked
           }
           pageInfo { endCursor hasNextPage }
+        }
+      }
+    GRAPHQL
+
+    TEAM_RIDERS = Vds::GraphQlClient::Client.parse <<-GRAPHQL
+      query($id: ID!, $year: Int!, $gender: Gender!) {
+        team(id: $id, year: $year, gender: $gender) {
+          riders(first: 100) {
+            nodes {
+              rider {
+                displayName
+              }
+            }
+          }
         }
       }
     GRAPHQL

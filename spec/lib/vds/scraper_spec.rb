@@ -36,9 +36,9 @@ RSpec.describe Vds::Scraper do
         data: double(
           teams: double(
             nodes: [
-              double(to_h: { 'locked' => true, 'manager' => { 'displayName' => 'A' }, 'name' => 'Team1',
-                             'riders' => { 'nodes' => [{ 'rider' => { 'displayName' => 'R1' } }] } }),
-              double(to_h: { 'locked' => false }) # should be skipped
+              double(to_h: { 'id' => 't1', 'locked' => true, 'manager' => { 'displayName' => 'A' },
+                             'name' => 'Team1' }),
+              double(to_h: { 'id' => 'tx', 'locked' => false }) # should be skipped
             ],
             page_info: double(has_next_page: true, end_cursor: 'abc')
           )
@@ -51,8 +51,8 @@ RSpec.describe Vds::Scraper do
         data: double(
           teams: double(
             nodes: [
-              double(to_h: { 'locked' => true, 'manager' => { 'displayName' => 'B' }, 'name' => 'Team2',
-                             'riders' => { 'nodes' => [{ 'rider' => { 'displayName' => 'R2' } }] } })
+              double(to_h: { 'id' => 't2', 'locked' => true, 'manager' => { 'displayName' => 'B' },
+                             'name' => 'Team2' })
             ],
             page_info: double(has_next_page: false, end_cursor: nil)
           )
@@ -60,18 +60,31 @@ RSpec.describe Vds::Scraper do
         errors: nil
       )
     end
+    let(:rosters) { { 't1' => %w[R1 R3], 't2' => %w[R2] } }
+
+    def roster_response(names)
+      nodes = names.map { |name| double(to_h: { 'rider' => { 'displayName' => name } }) }
+      double(data: double(team: double(riders: double(nodes:))), errors: nil)
+    end
 
     before do
-      allow(client).to receive(:query).and_return(first_page, second_page)
+      pages = [first_page, second_page]
+      allow(client).to receive(:query) do |_query, variables:|
+        variables[:id] ? roster_response(rosters.fetch(variables[:id])) : pages.shift
+      end
       described_class.populate_teams_csv(gender: 'MALE')
     end
 
-    it 'writes the first page of teams to CSV' do
-      expect(csv).to have_received(:<<).with(%w[male A Team1 R1])
+    it 'writes the first page of teams to CSV with their rosters' do
+      expect(csv).to have_received(:<<).with(['male', 'A', 'Team1', 'R1,R3'])
     end
 
     it 'writes the second page of teams to CSV' do
       expect(csv).to have_received(:<<).with(%w[male B Team2 R2])
+    end
+
+    it 'does not fetch rosters for unlocked teams' do
+      expect(client).not_to have_received(:query).with(anything, variables: hash_including(id: 'tx'))
     end
   end
 
