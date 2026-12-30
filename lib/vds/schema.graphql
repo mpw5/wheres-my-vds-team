@@ -1,0 +1,74 @@
+# Hand-maintained subset of the VDS API schema (https://api-pdcvds.mwmbwls.co.uk/graphql).
+# The API disables introspection, so the schema cannot be fetched at runtime.
+# Only the fields used by Vds::Queries are defined here; add fields as queries need them.
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+type Query {
+  teams(year: Int!, gender: Gender!, first: Int, after: String): TeamConnection
+  races(year: Int!, gender: Gender!): SeasonRaceConnection
+  riders(year: Int!, gender: Gender!): RiderConnection
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean
+}
+
+type User {
+  displayName: String
+}
+
+type TeamConnection {
+  nodes: [Team]
+  pageInfo: PageInfo
+}
+
+type Team {
+  name: String
+  locked: Boolean
+  manager: User
+  riders: TeamRiderConnection
+}
+
+type TeamRiderConnection {
+  nodes: [TeamRider]
+}
+
+type TeamRider {
+  rider: Rider
+}
+
+type SeasonRaceConnection {
+  nodes: [SeasonRace]
+}
+
+type SeasonRace {
+  startDate: String
+  stageCount: Int
+  race: Race
+}
+
+type Race {
+  name: String
+}
+
+type RiderConnection {
+  nodes: [Rider]
+}
+
+type Rider {
+  displayName: String
+  nationality: String
+  season(year: Int!, gender: Gender!): RiderSeason
+}
+
+type RiderSeason {
+  cost: Int
+  previousYearCost: Int
+  previousYearScore: Int
+  team: String
+}
